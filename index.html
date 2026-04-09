@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Subway Ordering Guide 赛百味点餐指南</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --subway-green: #009A44;
+            --subway-yellow: #FFC600;
+            --bg-color: #f7f9f8;
+            --card-bg: rgba(255, 255, 255, 0.97);
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #e0f2e9 0%, #f7f9f8 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-dark);
+        }
+
+        .mobile-container {
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            max-height: 932px;
+            background: white;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, .25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 0;
+        }
+
+        @media (min-width: 431px) {
+            .mobile-container {
+                height: 92vh;
+                border-radius: 24px;
+            }
+        }
+
+        /* HEADER */
+        header {
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--subway-green);
+            color: white;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .logo-area {
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .toggle-container {
+            background: rgba(255, 255, 255, .2);
+            border-radius: 20px;
+            padding: 3px;
+            display: flex;
+            cursor: pointer;
+        }
+
+        .toggle-btn {
+            padding: 5px 12px;
+            border-radius: 16px;
+            font-size: .8rem;
+            font-weight: 700;
+            color: white;
+            user-select: none;
+            transition: all .25s ease;
+        }
+
+        .toggle-btn.active {
+            background: white;
+            color: var(--subway-green);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+        }
+
+        /* PROGRESS */
+        .progress-wrapper {
+            padding: 12px 20px 8px;
+            background: white;
+            flex-shrink: 0;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #f3f4f6;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--subway-yellow);
+            border-radius: 3px;
+            transition: width .4s cubic-bezier(.4, 0, .2, 1);
+            width: 0%;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-size: .68rem;
+            font-weight: 700;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+        /* CARD AREA */
+        .card-area {
+            flex: 1;
+            padding: 6px 20px 16px;
+            position: relative;
+            min-height: 0;
+        }
+
+        .step-card {
+            background: var(--card-bg);
+            border-radius: 22px;
+            padding: 20px 18px;
+            box-shadow: 0 10px 30px -10px rgba(0, 154, 68, .15);
+            border: 1px solid rgba(0, 154, 68, .08);
+            display: flex;
+            flex-direction: column;
+            transition: opacity .3s ease, transform .3s ease;
+            position: absolute;
+            top: 6px;
+            left: 20px;
+            right: 20px;
+            bottom: 16px;
+        }
+
+        .step-card.hidden {
+            opacity: 0;
+            transform: translateX(24px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .step-card.hidden-left {
+            opacity: 0;
+            transform: translateX(-24px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .step-card.active {
+            z-index: 2;
+        }
+
+        .step-header {
+            flex-shrink: 0;
+        }
+
+        .icon-container {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 154, 68, .15);
+            border: 3px solid white;
+            flex-shrink: 0;
+        }
+
+        h2 {
+            margin: 0 0 6px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--subway-green);
+            line-height: 1.2;
+        }
+
+        p.explanation {
+            margin: 0 0 10px;
+            font-size: .88rem;
+            line-height: 1.45;
+            color: var(--text-light);
+        }
+
+        /* OPTIONS */
+        .options-container {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 12px;
+            padding-right: 2px;
+            min-height: 0;
+        }
+
+        .options-container::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .options-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            padding-bottom: 4px;
+        }
+
+        .options-grid.single-col {
+            grid-template-columns: 1fr;
+        }
+
+        .option-btn {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 11px;
+            padding: 9px 6px;
+            cursor: pointer;
+            transition: all .2s cubic-bezier(.4, 0, .2, 1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 52px;
+            user-select: none;
+            word-break: break-word;
+        }
+
+        .option-btn:active {
+            transform: scale(.96);
+        }
+
+        .option-btn.selected {
+            background: #f0fdf4;
+            border-color: var(--subway-green);
+            box-shadow: 0 3px 6px rgba(0, 154, 68, .1);
+        }
+
+        .option-btn.selected .opt-en,
+        .option-btn.selected .opt-zh {
+            color: var(--subway-green);
+        }
+
+        .option-btn.selected::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            border-style: solid;
+            border-width: 0 22px 22px 0;
+            border-color: transparent var(--subway-green) transparent transparent;
+        }
+
+        .option-btn.selected::before {
+            content: "✓";
+            position: absolute;
+            top: 1px;
+            right: 3px;
+            font-size: 9px;
+            color: white;
+            z-index: 2;
+            font-weight: bold;
+        }
+
+        .opt-en {
+            font-size: .82rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 2px;
+        }
+
+        .opt-zh {
+            font-size: .72rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* When in English mode, hide Chinese in option buttons */
+        .lang-en .opt-zh {
+            display: none;
+        }
+
+        /* When in Chinese mode, show both */
+        .lang-zh .opt-zh {
+            display: block;
+        }
+
+        .multi-tag {
+            grid-column: 1/-1;
+            font-size: .72rem;
+            color: var(--text-light);
+            margin-bottom: 2px;
+            font-weight: 600;
+        }
+
+        /* SPEECH BUBBLE */
+        .speech-bubble {
+            background: #f8fafc;
+            border-radius: 16px 16px 16px 4px;
+            padding: 14px 14px;
+            position: relative;
+            flex-shrink: 0;
+            border-left: 4px solid var(--subway-yellow);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .05);
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: background .3s;
+        }
+
+        .speech-bubble.pending {
+            background: #fffbeb;
+            border-left-color: #fcd34d;
+        }
+
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: -4px;
+            border-width: 10px 10px 0 0;
+            border-style: solid;
+            border-color: var(--subway-yellow) transparent transparent transparent;
+        }
+
+        .speech-bubble.pending::before {
+            border-color: #fcd34d transparent transparent transparent;
+        }
+
+        .speech-label {
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-light);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .speech-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            line-height: 1.35;
+            margin: 0;
+        }
+
+        .speech-text.invalid {
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        /* NAVIGATION */
+        .bottom-nav {
+            padding: 0 20px 18px;
+            background: white;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 14px;
+            font-size: .95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s cubic-bezier(.4, 0, .2, 1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            user-select: none;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(.97);
+        }
+
+        .btn-prev {
+            background: #f3f4f6;
+            color: var(--text-dark);
+            flex: .65;
+        }
+
+        .btn-prev:hover:not(:disabled) {
+            background: #e5e7eb;
+        }
+
+        .btn-prev:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        .btn-next {
+            background: var(--subway-green);
+            color: white;
+            box-shadow: 0 6px 12px rgba(0, 154, 68, .25);
+            flex: 1.35;
+        }
+
+        .btn-next:hover {
+            background: #008239;
+        }
+
+        .fade-text-wrap {
+            transition: opacity .15s ease-in-out;
+        }
+
+        .fade-text-wrap.faded {
+            opacity: 0;
+        }
+
+        /* SUMMARY CARD */
+        .summary-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 2px;
+            min-height: 0;
+        }
+
+        .summary-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .summary-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .summary-row {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 10px 12px;
+            background: #f8fafc;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--subway-green);
+        }
+
+        .summary-row-head {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: .75rem;
+            font-weight: 700;
+            color: var(--subway-green);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        .summary-row-sel {
+            font-size: .88rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            line-height: 1.3;
+        }
+
+        .summary-row-sel.none-sel {
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        .summary-row-phrase {
+            font-size: .8rem;
+            font-weight: 500;
+            color: #64748b;
+            background: white;
+            border-radius: 8px;
+            padding: 6px 10px;
+            margin-top: 3px;
+            border: 1px solid #e2e8f0;
+            line-height: 1.35;
+        }
+
+        .summary-banner {
+            background: linear-gradient(135deg, var(--subway-green), #007a35);
+            border-radius: 16px;
+            padding: 16px;
+            color: white;
+            text-align: center;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        .summary-banner h3 {
+            margin: 0 0 2px;
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        .summary-banner p {
+            margin: 0;
+            font-size: .82rem;
+            opacity: .85;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="mobile-container lang-en" id="app">
+        <header>
+            <h1 class="logo-area" id="header-title">🥪 Subway Guide</h1>
+            <div class="toggle-container" id="lang-toggle">
+                <div class="toggle-btn active" data-lang="en">EN</div>
+                <div class="toggle-btn" data-lang="zh">中文</div>
+            </div>
+        </header>
+
+        <div class="progress-wrapper">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-text">
+                <span id="step-label">Step -</span>
+                <span id="progress-percent">0%</span>
+            </div>
+        </div>
+
+        <div class="card-area" id="card-area"></div>
+
+        <div class="bottom-nav">
+            <div class="nav-controls">
+                <button class="btn btn-prev" id="btn-prev" disabled>
+                    <span id="btn-prev-text">Back</span>
+                </button>
+                <button class="btn btn-next" id="btn-next">
+                    <span id="btn-next-text">Next</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ─── CONTENT ─────────────────────────────────────────────────────────────────
+        const dict = {
+            ui: {
+                header: { en: "🥪 Subway Guide", zh: "🥪 赛百味点餐" },
+                step: { en: "Step {c} of {t}", zh: "第 {c}/{t} 步" },
+                back: { en: "Back", zh: "上一步" },
+                next: { en: "Next: {n}", zh: "继续: {n}" },
+                finish: { en: "✅ Done!", zh: "✅ 完成！" },
+                speak: { en: "What to say", zh: "怎么说" },
+                multi: { en: "Select multiple ↓", zh: "可多选 ↓" },
+                summaryTitle: { en: "Your Order Summary", zh: "你的点餐总结" },
+                summarySubt: { en: "Show this to the staff!", zh: "把这个给店员看！" },
+                noneChosen: { en: "(skipped)", zh: "（已跳过）" },
+                toSay: { en: "Say:", zh: "说：" }
+            },
+            // IDs of steps to EXCLUDE from summary (no choice to show)
+            summaryExclude: ['entering', 'checkout', 'summary'],
+
+            steps: [
+                // ── 0: ENTERING ───────────────────────────────────────────────────────
+                {
+                    id: "entering", emoji: "👋",
+                    name: { en: "Walk In", zh: "进店" },
+                    explain: {
+                        en: "Walk up to the counter and greet the staff.",
+                        zh: "走到柜台前，和店员打招呼。"
+                    },
+                    type: "none",
+                    phrase: {
+                        en: "Hello! I'd like to order, please.",
+                        zh: "你好！我想点餐。(Hello! I'd like to order, please.)"
+                    }
+                },
+
+                // ── 1: SUB TYPE ───────────────────────────────────────────────────────
+                {
+                    id: "sub", emoji: "🥪",
+                    name: { en: "Choose Your Sub", zh: "选主菜" },
+                    explain: {
+                        en: "Pick a sub from the menu. Tell the staff the name.",
+                        zh: "从菜单选一款三明治，告诉店员名字。"
+                    },
+                    type: "single",
+                    options: [
+                        // Subway Series
+                        { id: "teriyaki", en: "Teriyaki Chicken", zh: "照烧鸡肉" },
+                        { id: "boss", en: "The Boss", zh: "老板款" },
+                        { id: "philly", en: "The Philly", zh: "费城牛排款" },
+                        { id: "monster", en: "The Monster", zh: "怪兽款" },
+                        { id: "turkeyclub", en: "Turkey Cali Club", zh: "加州火鸡俱乐部" },
+                        { id: "beast", en: "The Beast", zh: "猛兽款" },
+                        { id: "aaclub", en: "All-American Club", zh: "全美俱乐部" },
+                        { id: "meatball", en: "Meatball Marinara", zh: "肉丸玛丽娜拉" },
+                        { id: "bmt", en: "Italian B.M.T.", zh: "意式B.M.T." },
+                        { id: "coldcut", en: "Cold Cut Combo", zh: "冷切拼盘" },
+                        { id: "tuna", en: "Tuna", zh: "金枪鱼" },
+                        { id: "spicyit", en: "Spicy Italian", zh: "辣味意式" },
+                        { id: "ham", en: "Black Forest Ham", zh: "黑森林火腿" },
+                        { id: "roastbeef", en: "Roast Beef", zh: "烤牛肉" },
+                        { id: "steak", en: "Steak & Cheese", zh: "牛排&奶酪" },
+                        { id: "rotisserie", en: "Rotisserie Chicken", zh: "烤鸡" },
+                        { id: "ovenroast", en: "Oven Roasted Chicken", zh: "烤箱烤鸡" },
+                        { id: "veggie", en: "Veggie Delite", zh: "蔬菜珍品 🌱" },
+                        { id: "vegpat", en: "Veggie Patty", zh: "素肉饼 🌱" },
+                        // Canada exclusives
+                        { id: "gcclub", en: "Great Canadian Club 🍁", zh: "加拿大俱乐部 🍁" },
+                        { id: "rancher", en: "Chicken Rancher 🍁", zh: "烤鸡牧场款 🍁" },
+                        { id: "piripiri", en: "Piri Piri Chicken BBQ 🍁", zh: "Piri Piri辣鸡 🍁" }
+                    ],
+                    phrase: {
+                        en: (name) => `Hi! Can I get a ${name}, please?`,
+                        zh: (name, zh) => `你好！我要一个${zh}。(Can I get a ${name}?)`
+                    }
+                },
+
+                // ── 2: BREAD ──────────────────────────────────────────────────────────
+                {
+                    id: "bread", emoji: "🥖",
+                    name: { en: "Choose Bread", zh: "选面包" },
+                    explain: {
+                        en: "Pick the bread type (or choose wrap/salad/bowl).",
+                        zh: "选择面包种类，或改成卷饼/沙拉/米饭碗。"
+                    },
+                    type: "single",
+                    options: [
+                        { id: "italian", en: "Italian (White)", zh: "白面包" },
+                        { id: "wheat", en: "9-Grain Wheat", zh: "全麦多谷物" },
+                        { id: "ihc", en: "Italian Herbs & Cheese", zh: "意式香草芝士" },
+                        { id: "flatbread", en: "Multigrain Flatbread", zh: "多谷物薄饼" },
+                        { id: "harvest", en: "Harvest Wheat", zh: "收获小麦" },
+                        { id: "garlic", en: "Roasted Garlic", zh: "烤蒜面包（部分店）" },
+                        { id: "gf", en: "Gluten-Free (+$)", zh: "无麸质（加价）" },
+                        { id: "wrap_tom", en: "Wrap – Tomato Basil", zh: "西红柿罗勒卷饼" },
+                        { id: "wrap_spin", en: "Wrap – Spinach", zh: "菠菜卷饼" },
+                        { id: "salad", en: "Make it a Salad", zh: "改做沙拉（无面包）" },
+                        { id: "bowl", en: "Rice Bowl", zh: "米饭碗（部分店）" }
+                    ],
+                    phrase: {
+                        en: (name) => `On ${name}, please.`,
+                        zh: (name, zh) => `要${zh}。(On ${name}, please.)`
+                    }
+                },
+
+                // ── 3: SIZE ───────────────────────────────────────────────────────────
+                {
+                    id: "size", emoji: "📏",
+                    name: { en: "Choose Size", zh: "选尺寸" },
+                    explain: {
+                        en: "6-inch or a full Footlong (12 inches)?",
+                        zh: "要 6寸 还是 全长 Footlong (12寸)？"
+                    },
+                    type: "single",
+                    options: [
+                        { id: "6inch", en: '6-Inch', zh: "6寸 (小份)" },
+                        { id: "footlong", en: "Footlong", zh: "全长 (大份)" }
+                    ],
+                    phrase: {
+                        en: (name) => `I'll have a ${name}.`,
+                        zh: (name, zh) => `要${zh}的。(I'll have a ${name}.)`
+                    }
+                },
+
+                // ── 4: TOAST ──────────────────────────────────────────────────────────
+                {
+                    id: "toast", emoji: "🔥",
+                    name: { en: "Toast It?", zh: "加热吗？" },
+                    explain: {
+                        en: "Staff will ask: 'Would you like it toasted?'",
+                        zh: "店员会问：要加热吗？"
+                    },
+                    type: "single",
+                    options: [
+                        { id: "yes", en: "Yes, please", zh: "要，加热" },
+                        { id: "light", en: "Light toast", zh: "稍微烤一下" },
+                        { id: "no", en: "No thanks", zh: "不用，谢谢" }
+                    ],
+                    phrase: {
+                        yes: { en: "Yes, please toast it.", zh: "帮我烤一下，谢谢。(Yes, toast it please.)" },
+                        light: { en: "Just a light toast, please.", zh: "稍微烤一下就好，谢谢。(Light toast, please.)" },
+                        no: { en: "No thank you, as is.", zh: "不用加热，谢谢。(No toast, thanks.)" }
+                    }
+                },
+
+                // ── 5: CHEESE ─────────────────────────────────────────────────────────
+                {
+                    id: "cheese", emoji: "🧀",
+                    name: { en: "Choose Cheese", zh: "选起司" },
+                    explain: {
+                        en: "Pick one cheese type (or none).",
+                        zh: "选择一种起司，或者不加。"
+                    },
+                    type: "single",
+                    options: [
+                        { id: "american", en: "American", zh: "美式起司片" },
+                        { id: "montjack", en: "Monterey Cheddar", zh: "Monterey杰克&切达" },
+                        { id: "mozz", en: "Shredded Mozzarella", zh: "马苏里拉丝" },
+                        { id: "provolone", en: "Provolone", zh: "波萝伏洛尼起司" },
+                        { id: "swiss", en: "Swiss", zh: "瑞士起司" },
+                        { id: "pepperjack", en: "Pepper Jack", zh: "辣味杰克起司" },
+                        { id: "feta", en: "Feta (some locations)", zh: "羊奶酪（部分店）" },
+                        { id: "none", en: "No Cheese", zh: "不加起司" }
+                    ],
+                    phrase: {
+                        en: (name) => name === "No Cheese" ? "No cheese, please." : `With ${name} cheese, please.`,
+                        zh: (name, zh) => zh === "不加起司" ? "不加起司，谢谢。(No cheese.)" : `加${zh}。(With ${name} cheese.)`
+                    }
+                },
+
+                // ── 6: VEGGIES ────────────────────────────────────────────────────────
+                {
+                    id: "veggies", emoji: "🥗",
+                    name: { en: "Choose Veggies", zh: "加蔬菜" },
+                    explain: {
+                        en: "Pick as many veggies as you like — all free!",
+                        zh: "选你想要的蔬菜，全部免费！可多选。"
+                    },
+                    type: "multi",
+                    options: [
+                        { id: "everything", en: "Everything!", zh: "全都要！" },
+                        { id: "lettuce", en: "Lettuce", zh: "生菜" },
+                        { id: "spinach", en: "Spinach", zh: "菠菜" },
+                        { id: "tomatoes", en: "Tomatoes", zh: "番茄" },
+                        { id: "cucumbers", en: "Cucumbers", zh: "黄瓜" },
+                        { id: "peppers", en: "Green Peppers", zh: "青椒" },
+                        { id: "onions", en: "Red Onions", zh: "红洋葱" },
+                        { id: "olives", en: "Black Olives", zh: "黑橄榄" },
+                        { id: "pickles", en: "Pickles", zh: "酸黄瓜" },
+                        { id: "jalapenos", en: "Jalapeños 🌶", zh: "墨西哥辣椒 🌶" },
+                        { id: "banana", en: "Banana Peppers", zh: "黄辣椒圈" },
+                        { id: "avo", en: "Avocado (+$)", zh: "牛油果（加价）" }
+                    ],
+                    phrase: { en: null, zh: null } // generated dynamically
+                },
+
+                // ── 7: SAUCES ─────────────────────────────────────────────────────────
+                {
+                    id: "sauces", emoji: "🥫",
+                    name: { en: "Choose Sauces", zh: "选酱料" },
+                    explain: {
+                        en: "Add one or more sauces to finish your sub.",
+                        zh: "加上你喜欢的酱料，可多选。"
+                    },
+                    type: "multi",
+                    options: [
+                        { id: "mayo", en: "Mayo", zh: "蛋黄酱" },
+                        { id: "lightmayo", en: "Light Mayo", zh: "低脂蛋黄酱" },
+                        { id: "chipotle", en: "Chipotle Southwest", zh: "墨辣酱" },
+                        { id: "sweetonion", en: "Sweet Onion", zh: "甜洋葱酱" },
+                        { id: "honeymust", en: "Honey Mustard", zh: "蜂蜜芥末酱" },
+                        { id: "smokyhoney", en: "Smoky Honey Mustard", zh: "烟熏蜂蜜芥末" },
+                        { id: "ranch", en: "Ranch", zh: "田园酱" },
+                        { id: "peppcornranch", en: "Peppercorn Ranch", zh: "黑胡椒田园酱" },
+                        { id: "buffalo", en: "Buffalo", zh: "水牛辣酱" },
+                        { id: "sriracha", en: "Creamy Sriracha", zh: "炫辣酱" },
+                        { id: "bbq", en: "BBQ", zh: "烧烤酱" },
+                        { id: "mustard", en: "Yellow Mustard", zh: "黄芥末" },
+                        { id: "brownmust", en: "Deli Brown Mustard", zh: "熟食棕芥末" },
+                        { id: "oil", en: "Oil", zh: "橄榄油" },
+                        { id: "vinegar", en: "Vinegar", zh: "醋" },
+                        { id: "marinara", en: "Marinara", zh: "玛丽娜拉番茄酱" },
+                        { id: "tzatziki", en: "Tzatziki (some loc)", zh: "希腊黄瓜酸奶酱" },
+                        { id: "aioli", en: "Garlic Aioli", zh: "蒜蓉蛋黄酱" }
+                    ],
+                    phrase: { en: null, zh: null } // generated dynamically
+                },
+
+                // ── 8: SEASONINGS ─────────────────────────────────────────────────────
+                {
+                    id: "season", emoji: "🧂",
+                    name: { en: "Seasonings", zh: "调味料" },
+                    explain: {
+                        en: "Optional extras to finish — all free.",
+                        zh: "可选的额外调味，全部免费。"
+                    },
+                    type: "multi",
+                    options: [
+                        { id: "salt", en: "Salt", zh: "盐" },
+                        { id: "pepper", en: "Black Pepper", zh: "黑胡椒" },
+                        { id: "vineig", en: "Subway Vinaigrette", zh: "赛百味油醋汁" },
+                        { id: "herbs", en: "Italian Seasoning", zh: "意式香草料" },
+                        { id: "parmesan", en: "Parmesan", zh: "帕玛森干酪粉" }
+                    ],
+                    phrase: { en: null, zh: null }
+                },
+
+                // ── 9: SIDES ──────────────────────────────────────────────────────────
+                {
+                    id: "sides", emoji: "🍟",
+                    name: { en: "Sides & Extras", zh: "配菜" },
+                    explain: {
+                        en: "Add chips, cookies, soup, or apple slices.",
+                        zh: "加购薯片、饼干、汤或苹果片。"
+                    },
+                    type: "multi",
+                    options: [
+                        { id: "chips", en: "Chips / Crisps", zh: "薯片" },
+                        { id: "cookie", en: "Cookie", zh: "曲奇饼干" },
+                        { id: "apple", en: "Apple Slices", zh: "苹果片（健康）" },
+                        { id: "soup", en: "Soup (seasonal)", zh: "汤（季节性）" },
+                        { id: "hashbrown", en: "Hash Browns (bkfast)", zh: "薯饼（早餐）" }
+                    ],
+                    phrase: { en: null, zh: null }
+                },
+
+                // ── 10: DRINKS ────────────────────────────────────────────────────────
+                {
+                    id: "drinks", emoji: "🥤",
+                    name: { en: "Drinks", zh: "饮料" },
+                    explain: {
+                        en: "Fountain drinks, bottles, juice, coffee, or tea.",
+                        zh: "汽水、瓶装饮料、果汁、咖啡或茶都可以选。"
+                    },
+                    type: "multi",
+                    options: [
+                        { id: "fountain", en: "Fountain Soda", zh: "现调汽水" },
+                        { id: "water", en: "Dasani / Smartwater", zh: "瓶装矿泉水" },
+                        { id: "gatorade", en: "Gatorade / Powerade", zh: "运动饮料" },
+                        { id: "oj", en: "Orange Juice", zh: "橙汁" },
+                        { id: "coffee", en: "Coffee (Seattle's Best)", zh: "咖啡" },
+                        { id: "tea", en: "Hot / Iced Tea", zh: "热茶 / 冰茶" },
+                        { id: "milk", en: "Milk / Choc Milk", zh: "牛奶 / 巧克力奶" },
+                        { id: "none_d", en: "No drink", zh: "不要饮料" }
+                    ],
+                    phrase: { en: null, zh: null }
+                },
+
+                // ── 11: CHECKOUT ──────────────────────────────────────────────────────
+                {
+                    id: "checkout", emoji: "💳",
+                    name: { en: "Checkout", zh: "结账" },
+                    explain: {
+                        en: "Pay and you're done! You can also ask for a combo.",
+                        zh: "付款完成！也可以问问有没有套餐优惠。"
+                    },
+                    type: "none",
+                    phrase: {
+                        en: "That's everything, thanks! Can I pay by card?",
+                        zh: "点完了，谢谢！可以刷卡吗？(That's everything — can I pay by card?)"
+                    }
+                },
+
+                // ── 12: SUMMARY ───────────────────────────────────────────────────────
+                {
+                    id: "summary", emoji: "📋",
+                    name: { en: "Order Summary", zh: "点餐总结" },
+                    explain: {
+                        en: "Review all your choices and phrases below.",
+                        zh: "查看你的所有选择和对应话术。"
+                    },
+                    type: "summary",
+                    phrase: {
+                        en: "That's everything, thanks! Can I pay by card?",
+                        zh: "点完了，谢谢！可以刷卡吗？"
+                    }
+                }
+            ]
+        };
+
+        // ─── STATE ───────────────────────────────────────────────────────────────────
+        let lang = 'en';
+        let step = 0;
+        const sel = {};
+        dict.steps.forEach(s => sel[s.id] = []);
+
+        // ─── DOM ─────────────────────────────────────────────────────────────────────
+        const $app = document.getElementById('app');
+        const $hdr = document.getElementById('header-title');
+        const $sLabel = document.getElementById('step-label');
+        const $sPct = document.getElementById('progress-percent');
+        const $pFill = document.getElementById('progress-fill');
+        const $prev = document.getElementById('btn-prev');
+        const $next = document.getElementById('btn-next');
+        const $prevT = document.getElementById('btn-prev-text');
+        const $nextT = document.getElementById('btn-next-text');
+        const $area = document.getElementById('card-area');
+
+        // ─── PHRASE GENERATION ───────────────────────────────────────────────────────
+        function getPhrase(stepData) {
+            const s = sel[stepData.id] || [];
+            const L = lang;
+
+            // Static phrase steps
+            if (stepData.type === 'none') {
+                return { text: stepData.phrase[L], ready: true };
+            }
+
+            // Toast special case
+            if (stepData.id === 'toast') {
+                if (!s.length) return { text: L === 'en' ? "(Please select an option)" : "(请选择是否加热)", ready: false };
+                return { text: stepData.phrase[s[0]][L], ready: true };
+            }
+
+            // Single-select with phrase fn
+            if (stepData.type === 'single' && typeof stepData.phrase.en === 'function') {
+                if (!s.length) return { text: L === 'en' ? "(Please make a selection)" : "(请选择一项)", ready: false };
+                const opt = stepData.options.find(o => o.id === s[0]);
+                return { text: L === 'en' ? stepData.phrase.en(opt.en) : stepData.phrase.zh(opt.en, opt.zh), ready: true };
+            }
+
+            // Cheese
+            if (stepData.id === 'cheese') {
+                if (!s.length) return { text: L === 'en' ? "(Please select a cheese)" : "(请选择起司)", ready: false };
+                const opt = stepData.options.find(o => o.id === s[0]);
+                return { text: L === 'en' ? stepData.phrase.en(opt.en) : stepData.phrase.zh(opt.en, opt.zh), ready: true };
+            }
+
+            // Multi-select — dynamic generation
+            if (stepData.type === 'multi') {
+                if (!s.length) {
+                    if (stepData.id === 'veggies') return { text: L === 'en' ? "No veggies, please." : "不加蔬菜，谢谢。(No veggies.)", ready: true };
+                    if (stepData.id === 'sauces') return { text: L === 'en' ? "No sauce, please." : "不加酱料，谢谢。(No sauce.)", ready: true };
+                    if (stepData.id === 'season') return { text: L === 'en' ? "No seasonings, thanks." : "不需要调味料，谢谢。", ready: true };
+                    if (stepData.id === 'sides') return { text: L === 'en' ? "Just the sub, thanks." : "只要三明治，谢谢。(Just the sub.)", ready: true };
+                    if (stepData.id === 'drinks') return { text: L === 'en' ? "No drink for me, thanks." : "不要饮料，谢谢。(No drink.)", ready: true };
+                }
+                if (stepData.id === 'veggies' && s.includes('everything')) {
+                    return { text: L === 'en' ? "Everything please!" : "蔬菜全都要，谢谢！(Everything!)", ready: true };
+                }
+                const optsEn = s.map(id => stepData.options.find(o => o.id === id)?.en).filter(Boolean).join(', ');
+                const optsZh = s.map(id => stepData.options.find(o => o.id === id)?.zh).filter(Boolean).join('、');
+                if (stepData.id === 'veggies') return { text: L === 'en' ? `Can I get ${optsEn}?` : `我要加 ${optsZh}。(Can I get ${optsEn}?)`, ready: true };
+                if (stepData.id === 'sauces') return { text: L === 'en' ? `With ${optsEn}, please.` : `加 ${optsZh}。(With ${optsEn}.)`, ready: true };
+                if (stepData.id === 'season') return { text: L === 'en' ? `${optsEn}, please.` : `要加 ${optsZh}。(${optsEn}, please.)`, ready: true };
+                if (stepData.id === 'sides') return { text: L === 'en' ? `Can I also get ${optsEn}?` : `我还要 ${optsZh}。(Can I also get ${optsEn}?)`, ready: true };
+                if (stepData.id === 'drinks') return { text: L === 'en' ? `And a ${optsEn}, please.` : `还要 ${optsZh}。(And a ${optsEn}.)`, ready: true };
+            }
+
+            return { text: '...', ready: true };
+        }
+
+        // ─── CARD CREATION ───────────────────────────────────────────────────────────
+        function buildCard(stepData, idx) {
+            const card = document.createElement('div');
+            card.className = 'step-card';
+            card.id = `card-${idx}`;
+
+            // Special: summary card
+            if (stepData.type === 'summary') {
+                card.innerHTML = `
+            <div class="summary-banner" id="sum-banner">
+                <h3 id="sum-title">${dict.ui.summaryTitle[lang]}</h3>
+                <p id="sum-subt">${dict.ui.summarySubt[lang]}</p>
+            </div>
+            <div class="summary-scroll" id="sum-rows"></div>`;
+                return card;
+            }
+
+            let optsHtml = '';
+            if (stepData.type !== 'none' && stepData.options) {
+                const isMulti = stepData.type === 'multi';
+                const multiTag = isMulti ? `<div class="multi-tag" id="mtag-${stepData.id}"></div>` : '';
+
+                // Determine if single-col (only 2-3 options)
+                const colClass = stepData.options.length <= 3 ? 'options-grid single-col' : 'options-grid';
+
+                const btns = stepData.options.map(opt => `
+            <div class="option-btn" id="ob-${stepData.id}-${opt.id}"
+                 onclick="handleClick('${stepData.id}','${opt.id}')">
+                <span class="opt-en">${opt.en}</span>
+                <span class="opt-zh">${opt.zh}</span>
+            </div>
+        `).join('');
+
+                optsHtml = `
+            <div class="options-container">
+                <div class="${colClass}">
+                    ${multiTag}
+                    ${btns}
+                </div>
+            </div>`;
+            }
+
+            card.innerHTML = `
+        <div class="step-header">
+            <div class="icon-container">${stepData.emoji}</div>
+            <h2 class="card-title">${stepData.name[lang]}</h2>
+            <p class="explanation">${stepData.explain[lang]}</p>
+        </div>
+        ${optsHtml}
+        <div class="speech-bubble" id="sb-${stepData.id}">
+            <span class="speech-label">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span id="slbl-${stepData.id}">${dict.ui.speak[lang]}</span>
+            </span>
+            <p class="speech-text" id="st-${stepData.id}">...</p>
+        </div>`;
+            return card;
+        }
+
+        // ─── BUILD SUMMARY CONTENT ────────────────────────────────────────────────────
+        function refreshSummary() {
+            const container = document.getElementById('sum-rows');
+            const titleEl = document.getElementById('sum-title');
+            const subtEl = document.getElementById('sum-subt');
+            if (!container) return;
+
+            if (titleEl) titleEl.textContent = dict.ui.summaryTitle[lang];
+            if (subtEl) subtEl.textContent = dict.ui.summarySubt[lang];
+
+            const rows = dict.steps.filter(s => !dict.summaryExclude.includes(s.id));
+
+            container.innerHTML = rows.map(s => {
+                const chosen = sel[s.id] || [];
+
+                // Selection label
+                let selText = '';
+                let selClass = '';
+                if (chosen.length === 0) {
+                    selText = dict.ui.noneChosen[lang];
+                    selClass = 'none-sel';
+                } else if (s.options) {
+                    const labels = chosen.map(id => {
+                        const opt = s.options.find(o => o.id === id);
+                        if (!opt) return '';
+                        return lang === 'en' ? opt.en : `${opt.zh}`;
+                    }).filter(Boolean);
+                    selText = labels.join(lang === 'en' ? ', ' : '、');
+                }
+
+                // Phrase for this step
+                // Temporarily set lang context for getPhrase
+                const ph = getPhrase(s);
+                const phraseText = ph.ready ? ph.text : dict.ui.noneChosen[lang];
+
+                return `
+        <div class="summary-row">
+            <div class="summary-row-head">
+                <span>${s.emoji}</span>
+                <span>${s.name[lang]}</span>
+            </div>
+            <div class="summary-row-sel ${selClass}">${selText || dict.ui.noneChosen[lang]}</div>
+            <div class="summary-row-phrase">${dict.ui.toSay[lang]} ${phraseText}</div>
+        </div>`;
+            }).join('');
+        }
+
+        function initCards() {
+            $area.innerHTML = '';
+            dict.steps.forEach((s, i) => $area.appendChild(buildCard(s, i)));
+        }
+
+        // ─── CLICK HANDLER ───────────────────────────────────────────────────────────
+        window.handleClick = function (sid, oid) {
+            const stepData = dict.steps.find(s => s.id === sid);
+            if (stepData.type === 'single') {
+                sel[sid] = [oid];
+            } else {
+                let a = sel[sid] || [];
+                if (sid === 'veggies' && oid === 'everything') {
+                    a = a.includes('everything') ? [] : ['everything'];
+                } else {
+                    if (sid === 'veggies') a = a.filter(x => x !== 'everything');
+                    a = a.includes(oid) ? a.filter(x => x !== oid) : [...a, oid];
+                }
+                sel[sid] = a;
+            }
+            refreshCard(sid);
+        };
+
+        // ─── REFRESH CURRENT CARD DATA ────────────────────────────────────────────────
+        function refreshCard(sid) {
+            const stepData = dict.steps.find(s => s.id === sid);
+            const s = sel[sid] || [];
+
+            if (stepData.options) {
+                stepData.options.forEach(opt => {
+                    const el = document.getElementById(`ob-${sid}-${opt.id}`);
+                    if (el) el.classList.toggle('selected', s.includes(opt.id));
+                });
+            }
+
+            const ph = getPhrase(stepData);
+            const stEl = document.getElementById(`st-${sid}`);
+            const sbEl = document.getElementById(`sb-${sid}`);
+            if (stEl) {
+                stEl.textContent = ph.text;
+                stEl.classList.toggle('invalid', !ph.ready);
+                sbEl.classList.toggle('pending', !ph.ready);
+            }
+        }
+
+        // ─── TRANSLATIONS ─────────────────────────────────────────────────────────────
+        function applyTranslations() {
+            const total = dict.steps.length;
+            const pct = Math.round(((step + 1) / total) * 100);
+
+            $hdr.textContent = dict.ui.header[lang];
+            $sLabel.textContent = dict.ui.step[lang].replace('{c}', step + 1).replace('{t}', total);
+            $sPct.textContent = `${pct}%`;
+            $pFill.style.width = `${pct}%`;
+            $prevT.textContent = dict.ui.back[lang];
+
+            if (step < total - 1) {
+                $nextT.textContent = dict.ui.next[lang].replace('{n}', dict.steps[step + 1].name[lang]);
+            } else {
+                $nextT.textContent = dict.ui.finish[lang];
+            }
+
+            // Update class on container for CSS-based language toggle
+            $app.className = `mobile-container lang-${lang}`;
+
+            dict.steps.forEach((s, i) => {
+                const card = document.getElementById(`card-${i}`);
+                if (!card) return;
+                if (s.type === 'summary') {
+                    refreshSummary();
+                    return;
+                }
+                card.querySelector('.card-title').textContent = s.name[lang];
+                card.querySelector('.explanation').textContent = s.explain[lang];
+                const lbl = document.getElementById(`slbl-${s.id}`);
+                if (lbl) lbl.textContent = dict.ui.speak[lang];
+                const mt = document.getElementById(`mtag-${s.id}`);
+                if (mt) mt.textContent = dict.ui.multi[lang];
+                refreshCard(s.id);
+            });
+            // Always refresh summary if it's the current step
+            if (dict.steps[step]?.type === 'summary') refreshSummary();
+        }
+
+        // ─── VISIBILITY ───────────────────────────────────────────────────────────────
+        function updateVisibility() {
+            dict.steps.forEach((_, i) => {
+                const card = document.getElementById(`card-${i}`);
+                if (!card) return;
+                card.classList.remove('active', 'hidden', 'hidden-left');
+                if (i === step) card.classList.add('active');
+                else if (i < step) card.classList.add('hidden-left');
+                else card.classList.add('hidden');
+            });
+            $prev.disabled = step === 0;
+        }
+
+        // ─── FULL UPDATE ──────────────────────────────────────────────────────────────
+        function update(fade = false) {
+            if (fade) {
+                const nodes = document.querySelectorAll('.fade-text-wrap, .card-title, .explanation, #step-label, #progress-percent, #btn-prev-text, #btn-next-text, #header-title, .speech-label, .speech-text');
+                nodes.forEach(n => n.classList.add('faded'));
+                setTimeout(() => {
+                    applyTranslations();
+                    updateVisibility();
+                    nodes.forEach(n => n.classList.remove('faded'));
+                }, 150);
+            } else {
+                applyTranslations();
+                updateVisibility();
+            }
+        }
+
+        // ─── EVENTS ───────────────────────────────────────────────────────────────────
+        document.querySelectorAll('.toggle-btn').forEach(btn => {
+            btn.addEventListener('click', e => {
+                const l = e.currentTarget.dataset.lang;
+                if (l !== lang) {
+                    lang = l;
+                    document.querySelectorAll('.toggle-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+                    update(true);
+                }
+            });
+        });
+
+        $prev.addEventListener('click', () => { if (step > 0) { step--; update(); } });
+        $next.addEventListener('click', () => {
+            if (step < dict.steps.length - 1) { step++; update(); }
+            else { step = 0; update(); }
+        });
+
+        // ─── INIT ─────────────────────────────────────────────────────────────────────
+        initCards();
+        update();
+    </script>
+</body>
+
+</html>
